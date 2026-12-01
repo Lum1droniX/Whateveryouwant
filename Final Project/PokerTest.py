@@ -59,7 +59,38 @@ def BetChoices(BetSelection):
         print("\nYou folded!\n")
 
 def GameEvaluation(Hand):
-    pass
+    # This function splits the hand into a list of card values and a list of card houses, then evaluates the hand for poker combinations.
+    CardValues = [Card.split()[0] for Card in Hand]
+    CardHouses = [Card.split()[2] for Card in Hand]
+    CardValues.sort()
+    CardHouses.sort()
+    print(CardValues)
+    print(CardHouses)
+
+    # This function evaluates the poker hands (e.g., pairs, straights, flushes, etc.) based on CardValues and CardHouses, no matter the resulting hand's size (3 cards - 5 cards).
+    if len(set(CardHouses)) == 1:
+        if CardValues == ["10", "JACK", "QUEEN", "KING", "ACE"]:
+            return "Royal Flush"
+        elif len(set(CardValues)) == 5 and (CardList[CardValues[-1]]["CardValue"] - CardList[CardValues[0]]["CardValue"] == 4):
+            return "Straight"
+        else:
+            return "Flush"
+    elif len(set(CardValues)) == 2:
+        if CardValues.count(CardValues[0]) == 4 or CardValues.count(CardValues[1]) == 4:
+            return "Four of a Kind"
+        else:
+            return "Full House"
+    elif len(set(CardValues)) == 3:
+        if CardValues.count(CardValues[0]) == 3 or CardValues.count(CardValues[1]) == 3 or CardValues.count(CardValues[2]) == 3:
+            return "Three of a Kind"
+        else:
+            return "Two Pair"
+    elif len(set(CardValues)) == 4:
+        return "Pair"
+    else:
+        return "High Card"
+        
+
 
 # ==========
 
@@ -92,4 +123,4 @@ if WagerInput1 != "FOLD":
             PlayerCard5 = CardDraw(PlayerHand)
             print(f"You drew a {PlayerCard5}")
             print(PlayerHand)
-            GameEvaluation(PlayerHand)
+            print(GameEvaluation(PlayerHand))
