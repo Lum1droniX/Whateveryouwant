@@ -18,48 +18,73 @@ PotValue = 0
 Balance = 1000
 
 CardList = {
-    "ACE": {"CardValue": 14, "CardHouse": ["Spades", "Clubs", "Diamonds", "Hearts"]},
-    "KING": {"CardValue": 13, "CardHouse": ["Spades", "Clubs", "Diamonds", "Hearts"]},
-    "QUEEN": {"CardValue": 12, "CardHouse": ["Spades", "Clubs", "Diamonds", "Hearts"]},
-    "JACK": {"CardValue": 11, "CardHouse": ["Spades", "Clubs", "Diamonds", "Hearts"]},
-    "10": {"CardValue": 10, "CardHouse": ["Spades", "Clubs", "Diamonds", "Hearts"]},
-    "9": {"CardValue": 9, "CardHouse": ["Spades", "Clubs", "Diamonds", "Hearts"]},
-    "8": {"CardValue": 8, "CardHouse": ["Spades", "Clubs", "Diamonds", "Hearts"]},
-    "7": {"CardValue": 7, "CardHouse": ["Spades", "Clubs", "Diamonds", "Hearts"]},
-    "6": {"CardValue": 6, "CardHouse": ["Spades", "Clubs", "Diamonds", "Hearts"]},
-    "5": {"CardValue": 5, "CardHouse": ["Spades", "Clubs", "Diamonds", "Hearts"]},
-    "4": {"CardValue": 4, "CardHouse": ["Spades", "Clubs", "Diamonds", "Hearts"]},
-    "3": {"CardValue": 3, "CardHouse": ["Spades", "Clubs", "Diamonds", "Hearts"]},
-    "2": {"CardValue": 2, "CardHouse": ["Spades", "Clubs", "Diamonds", "Hearts"]},
+    "ACE": ["Spades", "Clubs", "Diamonds", "Hearts"],
+    "KING": ["Spades", "Clubs", "Diamonds", "Hearts"],
+    "QUEEN": ["Spades", "Clubs", "Diamonds", "Hearts"],
+    "JACK": ["Spades", "Clubs", "Diamonds", "Hearts"],
+    "10": ["Spades", "Clubs", "Diamonds", "Hearts"],
+    "9": ["Spades", "Clubs", "Diamonds", "Hearts"],
+    "8": ["Spades", "Clubs", "Diamonds", "Hearts"],
+    "7": ["Spades", "Clubs", "Diamonds", "Hearts"],
+    "6": ["Spades", "Clubs", "Diamonds", "Hearts"],
+    "5": ["Spades", "Clubs", "Diamonds", "Hearts"],
+    "4": ["Spades", "Clubs", "Diamonds", "Hearts"],
+    "3": ["Spades", "Clubs", "Diamonds", "Hearts"],
+    "2": ["Spades", "Clubs", "Diamonds", "Hearts"],
+}
+
+RankValues = {
+    "ACE": 14,
+    "KING": 13,
+    "QUEEN": 12,
+    "JACK": 11,
+    "10": 10,
+    "9": 9,
+    "8": 8,
+    "7": 7,
+    "6": 6,
+    "5": 5,
+    "4": 4,
+    "3": 3,
+    "2": 2,
 }
 
 # ==========
 
 def CardDraw(Hand):
-    global Card
-    global House
+    
     Card = random.choice(list(CardList.keys()))
-    House = random.choice(CardList[Card]["CardHouse"])
+    
+    House = random.choice(CardList[Card])
+    
     if Card in CardList:
         Hand.append(f"{Card} of {House}")
         InPlay.append(f"{Card} of {House}")
-        CardList[Card]["CardHouse"].remove(House)
-        if len(CardList[Card]["CardHouse"]) == 0:
+        CardList[Card].remove(House)
+    
+        if len(CardList[Card]) == 0:
             CardList.pop(Card)
+    
         else:
+            print(CardList[Card])
             pass
-        print(CardList[Card]["CardHouse"])
+    
         return f"{Card.capitalize()} of {House}"
 
 def BetChoices(BetSelection):
+    
     if BetSelection == "CHECK":
         print("\nYou checked!\n")
+    
     elif BetSelection == "RAISE":
         RaiseValue = input("\nHow much would you like to raise?> ")
+    
         while RaiseValue.isdigit() != True:
             print("--==<{ Invalid Input! }>==--")
             RaiseValue = input("\nHow much would you like to raise?> ")
+    
         print(f"You raised {RaiseValue}!\n") 
+    
     elif BetSelection == "FOLD":
         print("\nYou folded!\n")
 
@@ -67,40 +92,78 @@ def GameEvaluation(Hand):
     # This function splits the hand into a list of card values and a list of card houses, then evaluates the hand for poker combinations.
     PlayValues = [Card.split()[0] for Card in Hand]
     PlayHouses = [Card.split()[2] for Card in Hand]
-
     print(PlayValues)
     print(PlayHouses)
 
-    # This function evaluates the cards in play (e.g., pairs, straights, flushes, etc.) based on PlayValues and PlayHouses, no matter the final hand's size.
-    for Card in PlayValues:
-        if PlayValues.count(Card) == 2:
-            print(f"You have a pair of {Card}s!")
-            return "Pair", Card
-        elif PlayValues.count(Card) == 3:
-            print(f"You have three of a kind!")
-            return "ThreeOfAKind", Card
-        elif PlayValues.count(Card) == 4:
-            print(f"You have four of a kind!")
-            return "FourOfAKind", Card
-        elif CardList[Card]["CardValue"] in range(2, 14) and PlayValues.count(Card) == 1:
-            if PlayValues == ["10", "JACK", "QUEEN", "KING", "ACE"] and PlayHouses.count(PlayHouses[0]) == 5:
-                print(f"You have a royal flush!")
-                return "RoyalFlush", Card
-            for i in range(len(PlayValues) - 1):
-                if CardList[PlayValues[i + 1]]["CardValue"] - CardList[PlayValues[i]]["CardValue"] == 1:
-                    if PlayHouses.count(PlayHouses[0]) == 5:
-                        print(f"You have a straight flush!")
-                        return "StraightFlush", PlayHouses[0]
-                else:
-                    pass
-            if PlayHouses.count(PlayHouses[0]) == 5:
-                print(f"You have a flush!")
-                return "Flush", PlayHouses[0]
+    # This section creates a list of unique card values and unique card houses, then checks for flushes and straights.
+    UniqueValues = list(set(PlayValues))
+    UniqueHouses = list(set(PlayHouses))
+    ValueCounts = [PlayValues.count(Card) for Card in UniqueValues]
+    HouseCounts = [PlayHouses.count(House) for House in UniqueHouses]
+
+    # This section checks for flushes and straights, and evaluates the hand for poker combinations.
+    IsFlush = max(HouseCounts) if max(HouseCounts) >= 5 else False
+    FlushHouse = UniqueHouses[HouseCounts.index(max(HouseCounts))] if IsFlush else None
+    IsStraight = False
+    StraightValues = sorted(list(set(RankValues[Card] for Card in PlayValues)))
+    StraightHigh = 0
+
+    for i in range(len(StraightValues) - 4):
+        if StraightValues[i + 4] - StraightValues[i] == 4:
+            IsStraight = True
+            StraightHigh = StraightValues[i + 4]
+
+    if IsFlush and IsStraight:
+        if StraightHigh == 14:
+            print(f"You have a royal flush!")
+            return "RoyalFlush", FlushHouse
         else:
-            pass
+            print(f"You have a straight flush!")
+            return "StraightFlush", FlushHouse
+
+    elif 4 in ValueCounts:
+        FourOfAKindValue = UniqueValues[ValueCounts.index(4)]
+        print(f"You have four of a kind!")
+        return "FourOfAKind", FourOfAKindValue
+
+    elif (3 in ValueCounts and 2 in ValueCounts) or ValueCounts.count(3) >= 2:
+        ThreeOfAKindValue = UniqueValues[ValueCounts.index(3)]
+        print(f"You have a full house!")
+        return "FullHouse", ThreeOfAKindValue
+
+    elif IsFlush:
+        print(f"You have a flush!")
+        return "Flush", FlushHouse
+
+    elif IsStraight:
+        print(f"You have a straight!")
+        return "Straight", StraightHigh
+
+    elif 3 in ValueCounts:
+        ThreeOfAKindValue = UniqueValues[ValueCounts.index(3)]
+        print(f"You have three of a kind!")
+        return "ThreeOfAKind", ThreeOfAKindValue
+
+    elif ValueCounts.count(2) >= 2:
+        PairValues = [UniqueValues[i] for i in range(len(ValueCounts)) if ValueCounts[i] == 2]
+
+        if len(PairValues) > 2:
+            PairValues = PairValues[:2]
+
+        print(f"You have a two pair!")
+        return "TwoPair", PairValues
+
+    elif 2 in ValueCounts:
+        PairValue = UniqueValues[ValueCounts.index(2)]
+        print(f"You have a pair of {PairValue}s!")
+        return "Pair", PairValue
+
+    else:
+        HighCardValue = max(RankValues[Card] for Card in PlayValues)
+        HighCardName = [Card for Card in PlayValues if RankValues[Card] == HighCardValue][0]
+        print(f"You have a high card of {HighCardName}!")
+        return "HighCard", HighCardName
         
-
-
 # ==========
 
 # Initial Pocket
@@ -108,10 +171,12 @@ PlayerCard1 = CardDraw(PlayerHand)
 PlayerCard2 = CardDraw(PlayerHand)
 DealerCard1 = CardDraw(DealerHand)
 DealerCard2 = CardDraw(DealerHand)
+
 print(f"Your starting hand is a {PlayerCard1} and {PlayerCard2}")
 print(f"The round starts with a {DealerCard1} and {DealerCard2}")
 print(PlayerHand)
 print(DealerHand)
+
 WagerInput1 = input("Would you like to CHECK, RAISE, or FOLD?> ").upper()
 BetChoices(WagerInput1)
 
