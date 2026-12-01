@@ -71,28 +71,33 @@ def GameEvaluation(Hand):
     print(PlayValues)
     print(PlayHouses)
 
-    # This function evaluates the poker hands (e.g., pairs, straights, flushes, etc.) based on CardValues and CardHouses, no matter the resulting hand's size.
-    if len(set(PlayHouses)) == 1:
-        if PlayValues == ["10", "JACK", "QUEEN", "KING", "ACE"]:
-            return "Royal Flush"
-        elif len(set(PlayValues)) == 5 and (CardList[PlayValues[-1]]["CardValue"] - CardList[PlayValues[0]]["CardValue"] == 4):
-            return "Straight"
+    # This function evaluates the cards in play (e.g., pairs, straights, flushes, etc.) based on PlayValues and PlayHouses, no matter the final hand's size.
+    for Card in PlayValues:
+        if PlayValues.count(Card) == 2:
+            print(f"You have a pair of {Card}s!")
+            return "Pair", Card
+        elif PlayValues.count(Card) == 3:
+            print(f"You have three of a kind!")
+            return "ThreeOfAKind", Card
+        elif PlayValues.count(Card) == 4:
+            print(f"You have four of a kind!")
+            return "FourOfAKind", Card
+        elif CardList[Card]["CardValue"] in range(2, 14) and PlayValues.count(Card) == 1:
+            if PlayValues == ["10", "JACK", "QUEEN", "KING", "ACE"] and PlayHouses.count(PlayHouses[0]) == 5:
+                print(f"You have a royal flush!")
+                return "RoyalFlush", Card
+            for i in range(len(PlayValues) - 1):
+                if CardList[PlayValues[i + 1]]["CardValue"] - CardList[PlayValues[i]]["CardValue"] == 1:
+                    if PlayHouses.count(PlayHouses[0]) == 5:
+                        print(f"You have a straight flush!")
+                        return "StraightFlush", PlayHouses[0]
+                else:
+                    pass
+            if PlayHouses.count(PlayHouses[0]) == 5:
+                print(f"You have a flush!")
+                return "Flush", PlayHouses[0]
         else:
-            return "Flush"
-    elif len(set(PlayValues)) == 2:
-        if PlayValues.count(PlayValues[0]) == 4 or PlayValues.count(PlayValues[1]) == 4:
-            return "Four of a Kind"
-        else:
-            return "Full House"
-    elif len(set(PlayValues)) == 3:
-        if PlayValues.count(PlayValues[0]) == 3 or PlayValues.count(PlayValues[1]) == 3 or PlayValues.count(PlayValues[2]) == 3:
-            return "Three of a Kind"
-        else:
-            return "Two Pair"
-    elif len(set(PlayValues)) == 4:
-        return "Pair"
-    else:
-        return "High Card"
+            pass
         
 
 
