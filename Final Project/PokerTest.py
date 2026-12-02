@@ -8,50 +8,19 @@
 
 import random
 
-InPlay = []
-DealerHand = []
-PlayerHand = []
-NPCHand1 = []
-NPCHand2 = []
-NPCHand3 = []
-PotValue = 0
-Balance = 1000
+def CardBuilder(CardNumber, CardHouse, TopOutline = '_', BottomOutline = '‾', SideOutline = '¦'):
 
-CardList = {
-    "ACE": ["Spades", "Clubs", "Diamonds", "Hearts"],
-    "KING": ["Spades", "Clubs", "Diamonds", "Hearts"],
-    "QUEEN": ["Spades", "Clubs", "Diamonds", "Hearts"],
-    "JACK": ["Spades", "Clubs", "Diamonds", "Hearts"],
-    "10": ["Spades", "Clubs", "Diamonds", "Hearts"],
-    "9": ["Spades", "Clubs", "Diamonds", "Hearts"],
-    "8": ["Spades", "Clubs", "Diamonds", "Hearts"],
-    "7": ["Spades", "Clubs", "Diamonds", "Hearts"],
-    "6": ["Spades", "Clubs", "Diamonds", "Hearts"],
-    "5": ["Spades", "Clubs", "Diamonds", "Hearts"],
-    "4": ["Spades", "Clubs", "Diamonds", "Hearts"],
-    "3": ["Spades", "Clubs", "Diamonds", "Hearts"],
-    "2": ["Spades", "Clubs", "Diamonds", "Hearts"],
-}
+    CardSymbols = {
+        "1": "1", "2": "2", "3": "3", "4": "4", "5": "5", "6": "6", "7": "7", "8": "8", "9": "9", "10": "10",
+        "Jack": "J", "Queen": "Q", "King": "K", "Ace": "A", "Spades": "♠", "Hearts": "♥", "Diamonds": "♦", "Clubs": "♣"
+    }
 
-RankValues = {
-    "ACE": 14,
-    "KING": 13,
-    "QUEEN": 12,
-    "JACK": 11,
-    "10": 10,
-    "9": 9,
-    "8": 8,
-    "7": 7,
-    "6": 6,
-    "5": 5,
-    "4": 4,
-    "3": 3,
-    "2": 2,
-}
+    if CardNumber == "10":
+        return f"{" "}{TopOutline * 9} \n{SideOutline}{CardSymbols[CardNumber]}{' ' * 7}{SideOutline}  \n{SideOutline}{' ' * 9}{SideOutline} \n{SideOutline}{' ' * 4}{CardSymbols[CardHouse]}{' ' * 4}{SideOutline} \n{SideOutline}{' ' * 9}{SideOutline} \n{SideOutline}{' ' * 7}{CardSymbols[CardNumber]}{SideOutline} \n{" "}{BottomOutline * 9}"
+    else:
+        return f"{" "}{TopOutline * 9} \n{SideOutline}{CardSymbols[CardNumber]}{' ' * 8}{SideOutline}  \n{SideOutline}{' ' * 9}{SideOutline} \n{SideOutline}{' ' * 4}{CardSymbols[CardHouse]}{' ' * 4}{SideOutline} \n{SideOutline}{' ' * 9}{SideOutline} \n{SideOutline}{' ' * 8}{CardSymbols[CardNumber]}{SideOutline} \n{" "}{BottomOutline * 9}"
 
-# ==========
-
-def CardDraw(Hand):
+def CardDraw(Hand, Display):
     
     Card = random.choice(list(CardList.keys()))
     
@@ -60,6 +29,7 @@ def CardDraw(Hand):
     if Card in CardList:
         Hand.append(f"{Card} of {House}")
         InPlay.append(f"{Card} of {House}")
+        Display.append(CardBuilder(Card, House))
         CardList[Card].remove(House)
     
         if len(CardList[Card]) == 0:
@@ -68,7 +38,7 @@ def CardDraw(Hand):
         else:
             print(CardList[Card])
             pass
-    
+
         return f"{Card.capitalize()} of {House}"
 
 def BetChoices(BetSelection):
@@ -163,14 +133,59 @@ def GameEvaluation(Hand):
         HighCardName = [Card for Card in PlayValues if RankValues[Card] == HighCardValue][0]
         print(f"You have a high card of {HighCardName}!")
         return "HighCard", HighCardName
+
+# ==========
+
+DealerHand = []
+PlayerHand = []
+PlayerDisplay = []
+DealerDisplay = []
+InPlay = []
+NPCHand1 = []
+NPCHand2 = []
+NPCHand3 = []
+PotValue = 0
+Balance = 1000
+
+CardList = {
+    "Ace": ["Spades", "Clubs", "Diamonds", "Hearts"],
+    "King": ["Spades", "Clubs", "Diamonds", "Hearts"],
+    "Queen": ["Spades", "Clubs", "Diamonds", "Hearts"],
+    "Jack": ["Spades", "Clubs", "Diamonds", "Hearts"],
+    "10": ["Spades", "Clubs", "Diamonds", "Hearts"],
+    "9": ["Spades", "Clubs", "Diamonds", "Hearts"],
+    "8": ["Spades", "Clubs", "Diamonds", "Hearts"],
+    "7": ["Spades", "Clubs", "Diamonds", "Hearts"],
+    "6": ["Spades", "Clubs", "Diamonds", "Hearts"],
+    "5": ["Spades", "Clubs", "Diamonds", "Hearts"],
+    "4": ["Spades", "Clubs", "Diamonds", "Hearts"],
+    "3": ["Spades", "Clubs", "Diamonds", "Hearts"],
+    "2": ["Spades", "Clubs", "Diamonds", "Hearts"],
+}
+
+RankValues = {
+    "Ace": 14,
+    "King": 13,
+    "Queen": 12,
+    "Jack": 11,
+    "10": 10,
+    "9": 9,
+    "8": 8,
+    "7": 7,
+    "6": 6,
+    "5": 5,
+    "4": 4,
+    "3": 3,
+    "2": 2,
+}
         
 # ==========
 
 # Initial Pocket
-PlayerCard1 = CardDraw(PlayerHand)
-PlayerCard2 = CardDraw(PlayerHand)
-DealerCard1 = CardDraw(DealerHand)
-DealerCard2 = CardDraw(DealerHand)
+PlayerCard1 = CardDraw(PlayerHand, PlayerDisplay)
+PlayerCard2 = CardDraw(PlayerHand, PlayerDisplay)
+DealerCard1 = CardDraw(DealerHand, DealerDisplay)
+DealerCard2 = CardDraw(DealerHand, DealerDisplay)
 
 print(f"Your starting hand is a {PlayerCard1} and {PlayerCard2}")
 print(f"The round starts with a {DealerCard1} and {DealerCard2}")
@@ -182,7 +197,7 @@ BetChoices(WagerInput1)
 
 # Round 1
 if WagerInput1 != "FOLD":
-    DealerCard3 = CardDraw(DealerHand)
+    DealerCard3 = CardDraw(DealerHand, DealerDisplay)
     print(f"The Dealer drew a {DealerCard3}")
     print(PlayerHand)
     print(DealerHand)
@@ -191,7 +206,7 @@ if WagerInput1 != "FOLD":
         
     # Round 2
     if WagerInput2 != "FOLD":
-        DealerCard4 = CardDraw(DealerHand)
+        DealerCard4 = CardDraw(DealerHand, DealerDisplay)
         print(f"The Dealer drew a {DealerCard4}")
         print(PlayerHand)
         print(DealerHand)
@@ -200,7 +215,7 @@ if WagerInput1 != "FOLD":
 
         # Round 3
         if WagerInput3 != "FOLD":
-            DealerCard5 = CardDraw(DealerHand)
+            DealerCard5 = CardDraw(DealerHand, DealerDisplay)
             print(f"The round finishes with a {DealerCard5}")
             print(PlayerHand)
             print(DealerHand)
