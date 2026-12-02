@@ -8,7 +8,7 @@
 
 import random
 
-def CardBuilder(CardNumber, CardHouse, TopOutline = '_', BottomOutline = '‾', SideOutline = '¦'):
+def CardBuilder(CardNumber, CardHouse):
 
     CardSymbols = {
         "1": "1", "2": "2", "3": "3", "4": "4", "5": "5", "6": "6", "7": "7", "8": "8", "9": "9", "10": "10",
@@ -16,9 +16,21 @@ def CardBuilder(CardNumber, CardHouse, TopOutline = '_', BottomOutline = '‾', 
     }
 
     if CardNumber == "10":
-        return f"{" "}{TopOutline * 9} \n{SideOutline}{CardSymbols[CardNumber]}{' ' * 7}{SideOutline}  \n{SideOutline}{' ' * 9}{SideOutline} \n{SideOutline}{' ' * 4}{CardSymbols[CardHouse]}{' ' * 4}{SideOutline} \n{SideOutline}{' ' * 9}{SideOutline} \n{SideOutline}{' ' * 7}{CardSymbols[CardNumber]}{SideOutline} \n{" "}{BottomOutline * 9}"
+        return f""" _________  
+¦{CardSymbols[CardNumber]}       ¦ 
+¦         ¦ 
+¦    {CardSymbols[CardHouse]}    ¦ 
+¦         ¦ 
+¦       {CardSymbols[CardNumber]}¦ 
+ ‾‾‾‾‾‾‾‾‾  """
     else:
-        return f"{" "}{TopOutline * 9} \n{SideOutline}{CardSymbols[CardNumber]}{' ' * 8}{SideOutline}  \n{SideOutline}{' ' * 9}{SideOutline} \n{SideOutline}{' ' * 4}{CardSymbols[CardHouse]}{' ' * 4}{SideOutline} \n{SideOutline}{' ' * 9}{SideOutline} \n{SideOutline}{' ' * 8}{CardSymbols[CardNumber]}{SideOutline} \n{" "}{BottomOutline * 9}"
+        return f""" _________  
+¦{CardSymbols[CardNumber]}        ¦ 
+¦         ¦ 
+¦    {CardSymbols[CardHouse]}    ¦ 
+¦         ¦ 
+¦        {CardSymbols[CardNumber]}¦ 
+ ‾‾‾‾‾‾‾‾‾  """
 
 def CardDraw(Hand, Display):
     
@@ -36,27 +48,9 @@ def CardDraw(Hand, Display):
             CardList.pop(Card)
     
         else:
-            print(CardList[Card])
             pass
 
         return f"{Card.capitalize()} of {House}"
-
-def BetChoices(BetSelection):
-    
-    if BetSelection == "CHECK":
-        print("\nYou checked!\n")
-    
-    elif BetSelection == "RAISE":
-        RaiseValue = input("\nHow much would you like to raise?> ")
-    
-        while RaiseValue.isdigit() != True:
-            print("--==<{ Invalid Input! }>==--")
-            RaiseValue = input("\nHow much would you like to raise?> ")
-    
-        print(f"You raised {RaiseValue}!\n") 
-    
-    elif BetSelection == "FOLD":
-        print("\nYou folded!\n")
 
 def GameEvaluation(Hand):
     # This function splits the hand into a list of card values and a list of card houses, then evaluates the hand for poker combinations.
@@ -118,7 +112,7 @@ def GameEvaluation(Hand):
         PairValues = [UniqueValues[i] for i in range(len(ValueCounts)) if ValueCounts[i] == 2]
 
         if len(PairValues) > 2:
-            PairValues = PairValues[:2]
+            PairValues = sorted(PairValues[:2], reverse = True)
 
         print(f"You have a two pair!")
         return "TwoPair", PairValues
@@ -138,85 +132,100 @@ def GameEvaluation(Hand):
 
 DealerHand = []
 PlayerHand = []
-PlayerDisplay = []
-DealerDisplay = []
+TableDisplay = []
 InPlay = []
 NPCHand1 = []
 NPCHand2 = []
 NPCHand3 = []
-PotValue = 0
-Balance = 1000
+PotValue = [0]
+PlayerBalance = 500
+NPCBalance1 = 500
+NPCBalance2 = 500
+NPCBalance3 = 500
+CurrentPlayer = 0
+CallCounter = 0
+CheckCounter = 0
+FoldCounter = 0
 
 CardList = {
-    "Ace": ["Spades", "Clubs", "Diamonds", "Hearts"],
-    "King": ["Spades", "Clubs", "Diamonds", "Hearts"],
-    "Queen": ["Spades", "Clubs", "Diamonds", "Hearts"],
-    "Jack": ["Spades", "Clubs", "Diamonds", "Hearts"],
-    "10": ["Spades", "Clubs", "Diamonds", "Hearts"],
-    "9": ["Spades", "Clubs", "Diamonds", "Hearts"],
-    "8": ["Spades", "Clubs", "Diamonds", "Hearts"],
-    "7": ["Spades", "Clubs", "Diamonds", "Hearts"],
-    "6": ["Spades", "Clubs", "Diamonds", "Hearts"],
-    "5": ["Spades", "Clubs", "Diamonds", "Hearts"],
-    "4": ["Spades", "Clubs", "Diamonds", "Hearts"],
-    "3": ["Spades", "Clubs", "Diamonds", "Hearts"],
-    "2": ["Spades", "Clubs", "Diamonds", "Hearts"],
+    "Ace": ["Spades", "Clubs", "Diamonds", "Hearts"], "King": ["Spades", "Clubs", "Diamonds", "Hearts"],
+    "Queen": ["Spades", "Clubs", "Diamonds", "Hearts"], "Jack": ["Spades", "Clubs", "Diamonds", "Hearts"],
+    "10": ["Spades", "Clubs", "Diamonds", "Hearts"], "9": ["Spades", "Clubs", "Diamonds", "Hearts"],
+    "8": ["Spades", "Clubs", "Diamonds", "Hearts"], "7": ["Spades", "Clubs", "Diamonds", "Hearts"],
+    "6": ["Spades", "Clubs", "Diamonds", "Hearts"], "5": ["Spades", "Clubs", "Diamonds", "Hearts"],
+    "4": ["Spades", "Clubs", "Diamonds", "Hearts"], "3": ["Spades", "Clubs", "Diamonds", "Hearts"],
+    "2": ["Spades", "Clubs", "Diamonds", "Hearts"]
 }
 
 RankValues = {
-    "Ace": 14,
-    "King": 13,
-    "Queen": 12,
-    "Jack": 11,
-    "10": 10,
-    "9": 9,
-    "8": 8,
-    "7": 7,
-    "6": 6,
-    "5": 5,
-    "4": 4,
-    "3": 3,
-    "2": 2,
+    "Ace": 14, "King": 13, "Queen": 12, "Jack": 11, "10": 10, "9": 9, 
+    "8": 8, "7": 7, "6": 6, "5": 5, "4": 4, "3": 3, "2": 2,
 }
         
 # ==========
 
 # Initial Pocket
-PlayerCard1 = CardDraw(PlayerHand, PlayerDisplay)
-PlayerCard2 = CardDraw(PlayerHand, PlayerDisplay)
-DealerCard1 = CardDraw(DealerHand, DealerDisplay)
-DealerCard2 = CardDraw(DealerHand, DealerDisplay)
+PlayerCard1 = CardDraw(PlayerHand, TableDisplay)
+PlayerCard2 = CardDraw(PlayerHand, TableDisplay)
+
+TableDisplay.append(f"""      |       
+      |       
+      |       
+      |       
+      |       
+      |       
+      |       """)
+
+DealerCard1 = CardDraw(DealerHand, TableDisplay)
+DealerCard2 = CardDraw(DealerHand, TableDisplay)
+
+for Hand in zip(*(Hand.splitlines() for Hand in TableDisplay)):
+    print('  '.join(Hand))
 
 print(f"Your starting hand is a {PlayerCard1} and {PlayerCard2}")
 print(f"The round starts with a {DealerCard1} and {DealerCard2}")
-print(PlayerHand)
-print(DealerHand)
+while CheckCounter != 4 or CallCounter != 3 or FoldCounter == 3 or CurrentPlayer == 4:
 
-WagerInput1 = input("Would you like to CHECK, RAISE, or FOLD?> ").upper()
-BetChoices(WagerInput1)
+    Round1 = input("Would you like to CHECK, CALL, RAISE, or FOLD?> ").upper()
+
+    if Round1 == "RAISE":
+        print("You raised!")
+        ...
+
+    elif Round1 == "CALL":
+        print("You called!")
+        ...
+
+    elif Round1 == "CHECK":
+        print("You checked!")
+        ...
+
+    elif Round1 == "FOLD":
+        print("You folded!")
+        ...
 
 # Round 1
-if WagerInput1 != "FOLD":
-    DealerCard3 = CardDraw(DealerHand, DealerDisplay)
+if Round1 != "FOLD":
+    DealerCard3 = CardDraw(DealerHand, TableDisplay)
+    for Hand in zip(*(Hand.splitlines() for Hand in TableDisplay)):
+        print('  '.join(Hand))
     print(f"The Dealer drew a {DealerCard3}")
-    print(PlayerHand)
-    print(DealerHand)
-    WagerInput2 = input("Would you like to CHECK, RAISE, or FOLD?> ").upper()
-    BetChoices(WagerInput2)
+    Round2 = input("Would you like to CHECK, CALL, RAISE, or FOLD?> ").upper()
+
         
     # Round 2
-    if WagerInput2 != "FOLD":
-        DealerCard4 = CardDraw(DealerHand, DealerDisplay)
+    if Round2 != "FOLD":
+        DealerCard4 = CardDraw(DealerHand, TableDisplay)
+        for Hand in zip(*(Hand.splitlines() for Hand in TableDisplay)):
+            print('  '.join(Hand))
         print(f"The Dealer drew a {DealerCard4}")
-        print(PlayerHand)
-        print(DealerHand)
-        WagerInput3 = input("Would you like to CHECK, RAISE, or FOLD?> ").upper()
-        BetChoices(WagerInput3)
+        Round3 = input("Would you like to CHECK, CALL, RAISE, or FOLD?> ").upper()
+
 
         # Round 3
-        if WagerInput3 != "FOLD":
-            DealerCard5 = CardDraw(DealerHand, DealerDisplay)
+        if Round3 != "FOLD":
+            DealerCard5 = CardDraw(DealerHand, TableDisplay)
+            for Hand in zip(*(Hand.splitlines() for Hand in TableDisplay)):
+                print('  '.join(Hand))
             print(f"The round finishes with a {DealerCard5}")
-            print(PlayerHand)
-            print(DealerHand)
-            print(GameEvaluation(InPlay))
+            print(GameEvaluation(PlayerHand + DealerHand))
