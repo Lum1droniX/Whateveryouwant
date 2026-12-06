@@ -130,22 +130,13 @@ def GameEvaluation(Hand):
 
 # ==========
 
-DealerHand = []
-PlayerHand = []
 TableDisplay = []
 InPlay = []
-NPCHand1 = []
-NPCHand2 = []
-NPCHand3 = []
-PotValue = [0]
-PlayerBalance = 500
-NPCBalance1 = 500
-NPCBalance2 = 500
-NPCBalance3 = 500
-CurrentPlayer = 0
-CallCounter = 0
-CheckCounter = 0
-FoldCounter = 0
+
+PlayerList = [{"Name": "Dealer", "Balance": 0, "Hand": [], "IsPlayer": False},
+              {"Name": "Player", "Balance": 500, "Hand": [], "IsPlayer": True},
+              {"Name": "NPC1", "Balance": 500, "Hand": [], "IsPlayer": False},
+              {"Name": "NPC2", "Balance": 500, "Hand": [], "IsPlayer": False}]
 
 CardList = {
     "Ace": ["Spades", "Clubs", "Diamonds", "Hearts"], "King": ["Spades", "Clubs", "Diamonds", "Hearts"],
@@ -165,8 +156,12 @@ RankValues = {
 # ==========
 
 # Initial Pocket
-PlayerCard1 = CardDraw(PlayerHand, TableDisplay)
-PlayerCard2 = CardDraw(PlayerHand, TableDisplay)
+CardDraw(PlayerList[1]["Hand"], TableDisplay)
+CardDraw(PlayerList[1]["Hand"], TableDisplay)
+
+for Player in PlayerList:
+    CardDraw(Player["Hand"], [])
+    CardDraw(Player["Hand"], [])
 
 TableDisplay.append(f"""      |       
       |       
@@ -176,56 +171,57 @@ TableDisplay.append(f"""      |
       |       
       |       """)
 
-DealerCard1 = CardDraw(DealerHand, TableDisplay)
-DealerCard2 = CardDraw(DealerHand, TableDisplay)
+CardDraw(PlayerList[0]["Hand"], TableDisplay)
+CardDraw(PlayerList[0]["Hand"], TableDisplay)
 
 for Hand in zip(*(Hand.splitlines() for Hand in TableDisplay)):
     print('  '.join(Hand))
 
-print(f"Your starting hand is a {PlayerCard1} and {PlayerCard2}")
-print(f"The round starts with a {DealerCard1} and {DealerCard2}")
-while CheckCounter != 4 or CallCounter != 3 or FoldCounter == 3 or CurrentPlayer == 4:
+print(f"Your starting hand is a {PlayerList[1]["Hand"][0]} and {PlayerList[1]["Hand"][1]}")
+print(f"The round starts with a {PlayerList[0]["Hand"][0]} and {PlayerList[0]["Hand"][1]}")
 
-    Round1 = input("Would you like to CHECK, CALL, RAISE, or FOLD?> ").upper()
+Folds = [False] * (len(PlayerList))
+Pot = [0]
+RoundBets = [0, 0, 0, 0]
 
-    if Round1 == "RAISE":
-        print("You raised!")
+for i in range (4):
+
+    RaiseValue = 0
+
+    if PlayerList[i]["IsPlayer"] == True:
+        PlayerChoice = input("Would you like to CHECK, CALL, RAISE, or FOLD?> ").upper()
+
+        if PlayerChoice == "RAISE":
+            RaiseChoice = int(input("How much will you raise?> "))
+            try:
+                if RaiseChoice > 0:
+                    print("You raised!")
+                    RaiseValue += RaiseChoice
+                    Pot.append(RaiseChoice)
+
+                    print(Pot)
+                    
+
+                else:
+                    print("--==<{ Raises can't be negative! }>==--")
+
+            except TypeError:
+                print("--==<{ Raises must be intergers! }>==--")
+
+        elif PlayerChoice == "CALL":
+            print("You called!")
+            ...
+
+        elif PlayerChoice == "CHECK":
+            print("You checked!")
+            ...
+
+        elif PlayerChoice == "FOLD":
+            print("You folded!")
+
+        else:
+            print("--==<{ Invalid input! }>==--")
+            PlayerChoice = input("Would you like to CHECK, CALL, RAISE, or FOLD?> ").upper()
+
+    if PlayerList[i]["IsPlayer"] == False:
         ...
-
-    elif Round1 == "CALL":
-        print("You called!")
-        ...
-
-    elif Round1 == "CHECK":
-        print("You checked!")
-        ...
-
-    elif Round1 == "FOLD":
-        print("You folded!")
-        ...
-
-# Round 1
-if Round1 != "FOLD":
-    DealerCard3 = CardDraw(DealerHand, TableDisplay)
-    for Hand in zip(*(Hand.splitlines() for Hand in TableDisplay)):
-        print('  '.join(Hand))
-    print(f"The Dealer drew a {DealerCard3}")
-    Round2 = input("Would you like to CHECK, CALL, RAISE, or FOLD?> ").upper()
-
-        
-    # Round 2
-    if Round2 != "FOLD":
-        DealerCard4 = CardDraw(DealerHand, TableDisplay)
-        for Hand in zip(*(Hand.splitlines() for Hand in TableDisplay)):
-            print('  '.join(Hand))
-        print(f"The Dealer drew a {DealerCard4}")
-        Round3 = input("Would you like to CHECK, CALL, RAISE, or FOLD?> ").upper()
-
-
-        # Round 3
-        if Round3 != "FOLD":
-            DealerCard5 = CardDraw(DealerHand, TableDisplay)
-            for Hand in zip(*(Hand.splitlines() for Hand in TableDisplay)):
-                print('  '.join(Hand))
-            print(f"The round finishes with a {DealerCard5}")
-            print(GameEvaluation(PlayerHand + DealerHand))

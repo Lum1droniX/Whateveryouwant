@@ -1,0 +1,13 @@
+For me, the hardest part about this program was pivoting away from the Poker program.
+I thought I had the skills to partake in the challenge, but I hit a roadblock when it came to the betting/turn/npc systems.
+Thankfully I already had the Grounded 2 Database on backdial, so I came back to the idea,
+Most everything I already had prepared for the assignment wasn't functional and that's where the challenge came in,
+
+For the last 28 hours, I've been skimming through the Grounded 2 wiki to form the dictionary seen in the freedom of choice.
+Granted it's still not entirely completed as of this point, but the pivot happened on Saturday and I've been working hard since.
+Here's the wiki link for reference: https://grounded.wiki.gg/wiki/Creatures_(Grounded_2)#-3\
+
+I've also been working around moving out of my dad's house over Thanksgiving break, so I haven't had ample access to my computer.
+Despite this I've tried to give it my all and I do apologize in advance if it isn't to par currently.
+There wasn't much research done for the dictionary itself as the data comes from the wiki.
+The PokerTest.py program did require some help from Sebastian to get the printing cards working.
