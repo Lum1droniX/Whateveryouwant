@@ -3,25 +3,25 @@
     # This program is meant to make a creature database for Grounded 2.
     # It should be relatively simple as it's just a nested dictionary, but I've already chosen Poker for my final and this idea was on the back burner.
     # Might update it whenever there's a new update, however everything up to the Rot and Ruin update will do.
+    # Some values may be inaccurate, but I do plan on going through and revalidating them.
+    # Also I finished the comments :D
 
 # ==========
 
+# This function prompts for a selection and accepts RETURN or a valid number from the options list.
 def SelectOption(Options, Prompt):
     Selection = input(Prompt).strip()
 
     if Selection.upper() == "RETURN":
         return None
-
+    
     if Selection.isdigit():
         Number = int(Selection)
         if 1 <= Number <= len(Options):
             return Options[Number - 1]
 
-    Match = next(
-        (Option for Option in Options
-         if str(Option).lower() == Selection.lower()),
-        None
-    )
+    # This section checks for a case-insensitive text match when the input is not a valid number.
+    Match = next((Option for Option in Options if str(Option).lower() == Selection.lower()), None)
 
     if Match is None:
         print("\nInvalid selection.")
@@ -831,6 +831,7 @@ CreatureDatabase = {
     }
 }
 
+# This dictionary maps menu numbers and keywords to the database section, category, and display label used for each search.
 MenuOptions = {
     "1": ("Combat", "Aggression", "Aggression"), 
     "AGGRESSION": ("Combat", "Aggression", "Aggression"),
@@ -847,11 +848,17 @@ MenuOptions = {
 
 # ==========
 
+# This while True loop lets the user search creatures by category, select a result, and view its full data.
 while True:
+    print("=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=")
     print("\n            --==<{ Grounded 2 Creature Database }>==--")
+    print("\nWelcome to the Grounded 2 Creature Database")
+    print("(Please note that data comes from the wiki)\n")
+    print("To start, please select your first search prompt:")
     print("1. Aggression  2. Tier  3. Weakness  4. Resistance  5. Spawns  6. Quit")
     Choice = input("\nChoose a search: ").strip().upper()
 
+    # This if statement reads the user's choice, then assigns the Section, Category, and Label variables to the values in MenuOptions{} or terminates the program.
     if Choice in ("6", "QUIT"):
         print("\nThank you for using the Grounded 2 Creature Database!")
         break
@@ -863,22 +870,29 @@ while True:
         print("\nInvalid selection.")
         continue
 
+    # This section collects the available values for the selected category from every creature.
     Options = []
     for Data in CreatureDatabase.values():
         Values = Data.get(Section, {}).get(Category)
+
         if isinstance(Values, dict):
             Options.extend(Values.keys())
+
         elif isinstance(Values, list):
             Options.extend(Values)
+
         elif Values is not None:
             Options.append(Values)
 
+    # This section removes duplicates, sorts the options, displays them, and prompts for a choice.
     Options = sorted(set(Options), key=str)
+
     if not Options:
         print(f"\nNo {Label.lower()} data is available.")
         continue
 
     print(f"\nAvailable {Label.lower()} options:")
+
     for Number, Option in enumerate(Options, 1):
         print(f"{Number}. {Option}")
 
@@ -887,22 +901,30 @@ while True:
     if SearchValue is None:
         continue
 
+    # This line creates an empty list to store creatures matching the selected search value.
     Results = []
+
+    # This for loop checks each creature for the selected value and records any matches.
     for Creature, Data in CreatureDatabase.items():
         Values = Data.get(Section, {}).get(Category)
+
         if isinstance(Values, (dict, list)):
             Match = SearchValue in Values
+
         else:
             Match = Values == SearchValue
+
         if Match:
             Results.append(Creature)
-
+    
     if not Results:
         print("\nNo creatures were found.")
         continue
 
+    # This section sorts and displays the matching creatures, then prompts the user to select one.
     Results.sort()
     print("\nMatching creatures:")
+
     for Number, Creature in enumerate(Results, 1):
         print(f"{Number}. {Creature}")
 
@@ -912,38 +934,50 @@ while True:
         continue
 
     print(f"\n--==<{SelectedCreature}>==--")
+
+    # This for loop displays the selected creature’s data, formatting attacks, resistances, and other details.
     for Section, SectionData in CreatureDatabase[SelectedCreature].items():
         print(f"\n{Section}:")
+
         for Key, Value in SectionData.items():
+
             if Key == "Attacks" and isinstance(Value, dict):
                 print("  Attacks:")
+
                 for Attack, Details in Value.items():
                     print(f"  - {Attack}")
+
                     for Detail, DetailValue in Details.items():
                         print(f"    - {Detail}: {DetailValue}")
 
             elif Key in ("Weaknesses", "Resistances") and isinstance(Value, dict):
                 Description = "damage increase" if Key == "Weaknesses" else "damage decrease"
                 print(f"  {Key}:")
+
                 for DamageType, Amount in Value.items():
+
                     if isinstance(Amount, dict):
                         print(f"  - {DamageType}:")
+
                         for Phase, Percent in Amount.items():
-                            print(f"    - {Phase}: {Percent}% {Description}")
+                            print(f"   - {Phase}: {Percent}% {Description}")
+
                     else:
-                        print(f"  - {DamageType}: {Amount}% {Description}")
+                        print(f"   - {DamageType}: {Amount}% {Description}")
 
             elif isinstance(Value, list):
-                print(f"  {Key}:")
+                print(f"   {Key}:")
+
                 for Item in Value:
                     print(f"  - {Item}")
 
             elif isinstance(Value, dict):
                 print(f"  {Key}:")
+
                 for Item, Detail in Value.items():
-                    print(f"  - {Item}: {Detail}")
+                    print(f"   - {Item}: {Detail}")
 
             else:
-                print(f"  {Key}: {Value}")
+                print(f"   {Key}: {Value}")
 
     input("\nPress ENTER to return to the main menu...")
